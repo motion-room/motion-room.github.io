@@ -412,10 +412,310 @@
   }
   .tips li b { color: #aebde6; font-weight: 600; }
 
+  /* ---------- hands-free motion selection ---------- */
+  .foot-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .motion-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 210, 63, 0.55);
+    background: linear-gradient(95deg, rgba(255, 210, 63, 0.2), rgba(255, 92, 174, 0.2) 55%, rgba(155, 107, 255, 0.24));
+    color: #fff6d6;
+    font: inherit;
+    font-size: clamp(13px, 1.25vw, 15px);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    white-space: nowrap;
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 0 26px -8px rgba(255, 210, 63, 0.65);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .motion-btn:hover,
+  .motion-btn:focus-visible {
+    transform: translateY(-1px);
+    border-color: rgba(255, 226, 120, 0.95);
+    box-shadow: 0 0 0 2px rgba(255, 210, 63, 0.55), 0 0 34px -6px rgba(255, 210, 63, 0.8);
+  }
+  .motion-btn:active { transform: translateY(0); }
+  .motion-btn .mb-icon { font-size: 1.15em; line-height: 1; }
+  .motion-btn.needs-gesture {
+    border-color: rgba(34, 228, 255, 0.9);
+    color: #eaffff;
+    background: linear-gradient(95deg, rgba(34, 228, 255, 0.28), rgba(63, 125, 255, 0.26));
+    animation: motionPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes motionPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 228, 255, 0.55), 0 0 22px -8px rgba(34, 228, 255, 0.7); }
+    50% { box-shadow: 0 0 0 8px rgba(34, 228, 255, 0), 0 0 38px -4px rgba(34, 228, 255, 0.95); }
+  }
+  .motion-btn.busy { opacity: 0.7; pointer-events: none; }
+  .motion-hint {
+    margin: 0;
+    flex: 1 1 100%;
+    text-align: center;
+    color: #9fe9ff;
+    font-size: clamp(11px, 1vw, 13px);
+    font-weight: 600;
+  }
+  .motion-hint[hidden] { display: none !important; }
+  body.motion-on .motion-btn { display: none; }
+  body.motion-on main.stage { padding-bottom: 144px; }
+
+  /* bottom motion dock: PiP + rotation/mirror/sensitivity/off */
+  .motion-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 60;
+    width: min(1260px, calc(100vw - 24px));
+    display: flex;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: rgba(7, 11, 28, 0.88);
+    border: 1px solid rgba(34, 228, 255, 0.45);
+    box-shadow:
+      0 16px 44px -12px rgba(0, 0, 0, 0.85),
+      0 0 34px -10px rgba(34, 228, 255, 0.6),
+      0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .motion-dock[hidden] { display: none !important; }
+  .pip {
+    position: relative;
+    flex: 0 0 auto;
+    width: clamp(98px, 10.5vw, 136px);
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(34, 228, 255, 0.6);
+    background: #03050f;
+    box-shadow: 0 0 18px -4px rgba(34, 228, 255, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .pip.hot {
+    border-color: rgba(255, 210, 63, 0.95);
+    box-shadow: 0 0 24px 0 rgba(255, 210, 63, 0.6);
+  }
+  .pip video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center center;
+    object-fit: cover;
+    background: #000;
+    pointer-events: none;
+  }
+  .pip-tag {
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    z-index: 2;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(6, 10, 24, 0.72);
+    border: 1px solid rgba(34, 228, 255, 0.55);
+    color: #9fe9ff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    pointer-events: none;
+  }
+  .pip-tag::before { content: "●"; color: #ff4d6d; margin-right: 4px; animation: blink 1.4s ease-in-out infinite; }
+  .motion-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1 1 150px;
+  }
+  .motion-status {
+    color: #dff4ff;
+    font-size: clamp(12px, 1.15vw, 15px);
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .motion-sub {
+    color: var(--dim);
+    font-size: clamp(10px, 0.9vw, 12px);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .motion-ctrls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .m-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(150, 180, 255, 0.35);
+    background: rgba(18, 25, 58, 0.85);
+    color: #dbe6ff;
+    font: inherit;
+    font-size: clamp(11px, 1vw, 13px);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .m-btn:hover,
+  .m-btn:focus-visible {
+    border-color: rgba(34, 228, 255, 0.9);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(34, 228, 255, 0.45), 0 0 22px -6px rgba(34, 228, 255, 0.6);
+    transform: translateY(-1px);
+  }
+  .m-btn:active { transform: translateY(0); }
+  .m-btn.on { border-color: rgba(34, 228, 255, 0.85); color: #9ff1ff; box-shadow: 0 0 16px -6px rgba(34, 228, 255, 0.6); }
+  .m-btn.off-btn { border-color: rgba(255, 92, 174, 0.55); color: #ffc4e1; }
+  .m-btn.off-btn:hover,
+  .m-btn.off-btn:focus-visible {
+    border-color: rgba(255, 92, 174, 1);
+    box-shadow: 0 0 0 2px rgba(255, 92, 174, 0.45), 0 0 22px -6px rgba(255, 92, 174, 0.6);
+  }
+
+  /* per-card circular motion gauge (inside .art) */
+  .card .motion-gauge {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  body.motion-on .card .motion-gauge { opacity: 1; }
+  .motion-gauge .mg-wrap {
+    position: relative;
+    width: clamp(76px, 7.6vw, 104px);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .art .motion-gauge .mg-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.55));
+    transition: none;
+  }
+  .motion-gauge circle { fill: none; stroke-width: 7.5; }
+  .motion-gauge .mg-track { stroke: rgba(190, 210, 255, 0.18); }
+  .motion-gauge .mg-ring {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-dasharray: 263.894;
+    stroke-dashoffset: 263.894;
+    filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.85));
+  }
+  .motion-gauge .mg-pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(15px, 1.7vw, 22px);
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.85);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .motion-gauge .mg-zone {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: clamp(10px, 0.95vw, 12px);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: rgba(var(--accent-rgb), 0.98);
+    background: rgba(6, 10, 26, 0.72);
+    border: 1px solid rgba(var(--accent-rgb), 0.42);
+    text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.5);
+    white-space: nowrap;
+  }
+  .card.motion-hot {
+    border-color: rgba(var(--accent-rgb), 1);
+    box-shadow:
+      0 0 0 2px rgba(var(--accent-rgb), 0.95),
+      0 0 calc(30px + 46px * var(--mp, 0.5)) rgba(var(--accent-rgb), calc(0.35 + 0.4 * var(--mp, 0.5))),
+      0 26px 60px -24px rgba(0, 0, 0, 0.95),
+      inset 0 0 60px -20px rgba(var(--accent-rgb), calc(0.22 + 0.32 * var(--mp, 0.5)));
+  }
+  .card.motion-hot::after { opacity: calc(0.35 + 0.65 * var(--mp, 0.5)); }
+  .card.motion-fire { animation: motionFire 0.46s ease-out; }
+  @keyframes motionFire {
+    0% {
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 1), 0 0 70px 18px rgba(var(--accent-rgb), 0.9), inset 0 0 80px -10px rgba(var(--accent-rgb), 0.55);
+      filter: brightness(1.25);
+    }
+    100% {
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 46px 4px rgba(var(--accent-rgb), 0.55), inset 0 0 60px -20px rgba(var(--accent-rgb), 0.4);
+      filter: brightness(1);
+    }
+  }
+
+  #motionFx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 55;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  body.motion-on #motionFx { opacity: 1; }
+
   /* ---------- responsive ---------- */
   @media (max-width: 900px) {
     .cards { grid-template-columns: 1fr; gap: 14px; }
     main.stage { justify-content: flex-start; padding-top: 28px; padding-bottom: 28px; }
+    body.motion-on main.stage { padding-bottom: 186px; }
+    .motion-dock {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      bottom: 8px;
+      width: calc(100vw - 16px);
+    }
+    .pip { width: 96px; }
+    .motion-meta { flex: 1 1 calc(100% - 110px); }
+    .motion-ctrls { width: 100%; margin-left: 0; justify-content: center; }
+    .motion-ctrls .m-btn { padding: 7px 10px; }
+    .motion-sub { display: none; }
+    .foot-actions { width: 100%; justify-content: center; }
+    .motion-btn { justify-content: center; flex: 1 1 auto; }
     .card { flex-direction: row; align-items: stretch; }
     .art {
       width: 38%;
@@ -724,16 +1024,41 @@
     </section>
 
     <footer class="foot">
-      <button class="fs-btn" id="fsBtn" type="button" aria-label="전체화면 전환">
-        <span aria-hidden="true">⛶</span> <span id="fsLabel">전체화면</span>
-      </button>
+      <div class="foot-actions">
+        <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false" aria-label="✋ 모션 선택 켜기 — 카메라로 손 흔들어 게임 고르기">
+          <span class="mb-icon" id="motionBtnIcon" aria-hidden="true">✋</span>
+          <span id="motionBtnLabel">모션 선택 켜기</span>
+        </button>
+        <button class="fs-btn" id="fsBtn" type="button" aria-label="전체화면 전환">
+          <span aria-hidden="true">⛶</span> <span id="fsLabel">전체화면</span>
+        </button>
+      </div>
       <ul class="tips" aria-label="이용 팁">
         <li><b>카메라 권한 허용</b></li>
         <li>영상이 돌아가 보이면 게임 안 <b>↻ 90°</b> 버튼</li>
         <li>소파 <b>2.4m</b> 앉은 자세 권장</li>
       </ul>
+      <p class="motion-hint" id="motionHint" role="status" aria-live="polite" hidden></p>
     </footer>
   </main>
+
+  <div class="motion-dock" id="motionDock" hidden role="region" aria-label="모션 선택 컨트롤">
+    <div class="pip" id="motionPip">
+      <video id="pipVideo" playsinline muted autoplay aria-label="카메라 미리보기"></video>
+      <span class="pip-tag">LIVE</span>
+    </div>
+    <div class="motion-meta">
+      <div class="motion-status" id="motionStatus" role="status" aria-live="polite">손을 흔들어 게임을 고르세요</div>
+      <div class="motion-sub" id="motionSub">소파 2.4m에서 좌 · 가운데 · 오른쪽으로 손을 흔들면 게임이 시작돼요</div>
+    </div>
+    <div class="motion-ctrls">
+      <button class="m-btn" id="motionRotBtn" type="button" aria-label="카메라 화면 회전 — 현재 0°, 누르면 90°">↻ <span id="motionRotLabel">0°</span></button>
+      <button class="m-btn on" id="motionMirrorBtn" type="button" aria-pressed="true" aria-label="좌우 반전">🪞 좌우 반전</button>
+      <button class="m-btn" id="motionSensBtn" type="button" aria-label="모션 감도 — 현재 보통, 누르면 높음">감도 <span id="motionSensLabel">보통</span></button>
+      <button class="m-btn off-btn" id="motionOffBtn" type="button">✋ 모션 끄기</button>
+    </div>
+  </div>
+  <canvas id="motionFx" aria-hidden="true"></canvas>
 
   <script>
   (function () {
@@ -800,6 +1125,709 @@
     document.addEventListener("fullscreenchange", syncFullscreenLabel);
     document.addEventListener("webkitfullscreenchange", syncFullscreenLabel);
     syncFullscreenLabel();
+  })();
+
+  /* =========================================================
+     Hands-free motion selection — wave left / centre / right
+     ========================================================= */
+  (function () {
+    "use strict";
+
+    var SETTINGS_KEY = "motion_room_settings_v1";
+    var ROTS = [0, 90, 180, 270];
+    var SENS_ORDER = ["low", "normal", "high"];
+    var SENS = {
+      low:    { label: "낮음", pixThresh: 30, ratio: 0.070 },
+      normal: { label: "보통", pixThresh: 24, ratio: 0.042 },
+      high:   { label: "높음", pixThresh: 17, ratio: 0.032 }
+    };
+    var HOLD_SECONDS = 1.2;     // 0 -> 100% in about 1.2s while waving
+    var DECAY_PER_SEC = 0.42;   // slow drain after the hand stops
+    var NAV_DELAY_MS = 460;     // brief moment for the chime + full gauge
+    var MW = 160, MH = 120, MPIX = MW * MH;
+    var RING_C = 2 * Math.PI * 42;
+
+    var ZONES = [
+      { key: "left",   label: "◀ 왼쪽 구역",   game: "punch",   short: "🎯 펀치 타깃", x0: 0,   x1: 51  },
+      { key: "center", label: "▲ 가운데 구역", game: "bowling", short: "🎳 볼링",      x0: 55,  x1: 105 },
+      { key: "right",  label: "오른쪽 구역 ▶", game: "boxing",  short: "🥊 2인 권투",  x0: 109, x1: 160 }
+    ];
+    var RIPPLE_COLORS = [[34, 228, 255], [255, 210, 63], [255, 96, 128]];
+
+    var $ = function (id) { return document.getElementById(id); };
+    var motionBtn = $("motionBtn"), motionBtnIcon = $("motionBtnIcon"), motionBtnLabel = $("motionBtnLabel");
+    var motionHint = $("motionHint"), motionDock = $("motionDock"), pip = $("motionPip"), video = $("pipVideo");
+    var motionStatus = $("motionStatus"), motionRotBtn = $("motionRotBtn"), motionRotLabel = $("motionRotLabel");
+    var motionMirrorBtn = $("motionMirrorBtn"), motionSensBtn = $("motionSensBtn"), motionSensLabel = $("motionSensLabel");
+    var motionOffBtn = $("motionOffBtn"), fxCanvas = $("motionFx");
+
+    // Offscreen analysis canvas (160 x 120, same as the games)
+    var analysis = document.createElement("canvas");
+    analysis.width = MW;
+    analysis.height = MH;
+    var mctx = analysis.getContext("2d", { willReadFrequently: true });
+    var fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
+    var CURR = new Uint8Array(MPIX), PREV = new Uint8Array(MPIX), MASK = new Uint8Array(MPIX);
+
+    var motionOn = false, requesting = false, needsGesture = false, navigating = false;
+    var rot = 0, mirror = true, sensKey = "normal";
+    var stream = null, hasPrev = false;
+    var rafId = 0, frameCbId = 0, lastFrameTs = 0, lastRippleTs = 0, useRVFC = false;
+    var lastTrigger = null, soundPlays = 0, audioCtx = null;
+    var fxW = 0, fxH = 0, fxDpr = 1;
+    var ripples = [];
+    var statusText = "";
+    var pipHot = false;
+
+    var wantAutostart = false;
+    try { wantAutostart = new URLSearchParams(window.location.search).get("autostart") === "1"; } catch (e) {}
+
+    // ---- settings (rotation / mirror / sensitivity) ----
+    function loadSettings() {
+      try {
+        var raw = window.localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        var o = JSON.parse(raw);
+        if (!o || typeof o !== "object") return;
+        var r = Number(o.rot != null ? o.rot : o.camRot);
+        if (ROTS.indexOf(r) >= 0) rot = r;
+        var m = (o.mirror != null ? o.mirror : o.camMirror);
+        if (typeof m === "boolean") mirror = m;
+        if (o.sens && SENS[o.sens]) sensKey = o.sens;
+      } catch (e) {}
+    }
+    function saveSettings() {
+      try {
+        window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ rot: rot, mirror: mirror, sens: sensKey }));
+      } catch (e) {}
+    }
+
+    // ---- per-card gauge UI ----
+    var zoneState = ZONES.map(function (z, i) {
+      var s = {
+        i: i, key: z.key, label: z.label, short: z.short, game: z.game,
+        x0: z.x0, x1: z.x1, pixels: (z.x1 - z.x0) * MH,
+        progress: 0, ratio: 0, moved: 0, active: false,
+        cx: (z.x0 + z.x1) / 2, cy: MH / 2,
+        rippleCd: 0, lastPct: -1, lastGlow: false,
+        card: null, gauge: null, ring: null, pct: null, cardHref: "", autostartUrl: ""
+      };
+      var card = document.querySelector('.card[data-game="' + z.game + '"]');
+      if (card) {
+        s.card = card;
+        s.cardHref = card.getAttribute("href") || "";
+        s.autostartUrl = s.cardHref + (s.cardHref.indexOf("?") >= 0 ? "&" : "?") + "autostart=1";
+        var art = card.querySelector(".art");
+        if (art) {
+          var g = document.createElement("div");
+          g.className = "motion-gauge";
+          g.setAttribute("aria-hidden", "true");
+          g.innerHTML =
+            '<div class="mg-wrap">' +
+              '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+                '<circle class="mg-track" cx="50" cy="50" r="42"></circle>' +
+                '<circle class="mg-ring" cx="50" cy="50" r="42"></circle>' +
+              "</svg>" +
+              '<span class="mg-pct">0%</span>' +
+            "</div>" +
+            '<span class="mg-zone">' + z.label + "</span>";
+          art.appendChild(g);
+          s.gauge = g;
+          s.ring = g.querySelector(".mg-ring");
+          s.pct = g.querySelector(".mg-pct");
+          if (s.ring) {
+            s.ring.style.strokeDasharray = RING_C;
+            s.ring.style.strokeDashoffset = RING_C;
+          }
+        }
+      }
+      return s;
+    });
+
+    loadSettings();
+
+    // ---- camera preview (PiP) transform: rotate-then-mirror ----
+    function camSwap() { return rot === 90 || rot === 270; }
+
+    function applyPipView() {
+      if (!pip || !video) return;
+      var bw = pip.clientWidth || 128, bh = pip.clientHeight || 96;
+      var swap = camSwap();
+      video.style.width = (swap ? bh : bw) + "px";
+      video.style.height = (swap ? bw : bh) + "px";
+      video.style.transform = "translate(-50%, -50%) scaleX(" + (mirror ? -1 : 1) + ") rotate(" + rot + "deg)";
+      hasPrev = false;
+    }
+
+    // Draw the raw camera frame into the analysis canvas with the same
+    // rotate-then-mirror order as the PiP preview transform.
+    function drawCameraFrame(ctx, cw, ch) {
+      var swap = camSwap();
+      ctx.save();
+      try {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.translate(cw / 2, ch / 2);
+        if (mirror) ctx.scale(-1, 1);
+        if (rot) ctx.rotate(rot * Math.PI / 180);
+        var dw = swap ? ch : cw;
+        var dh = swap ? cw : ch;
+        ctx.drawImage(video, -dw / 2, -dh / 2, dw, dh);
+      } finally {
+        ctx.restore();
+      }
+    }
+
+    function videoReady() {
+      return !!video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0;
+    }
+
+    // ---- UI sync ----
+    function syncMotionUI() {
+      if (motionRotLabel) motionRotLabel.textContent = rot + "°";
+      if (motionRotBtn) {
+        var nextRot = ROTS[(ROTS.indexOf(rot) + 1) % ROTS.length];
+        motionRotBtn.classList.toggle("on", rot !== 0);
+        motionRotBtn.setAttribute("aria-label", "카메라 화면 회전 — 현재 " + rot + "°, 누르면 " + nextRot + "°");
+      }
+      if (motionMirrorBtn) {
+        motionMirrorBtn.classList.toggle("on", mirror);
+        motionMirrorBtn.setAttribute("aria-pressed", mirror ? "true" : "false");
+      }
+      if (motionSensLabel) motionSensLabel.textContent = SENS[sensKey].label;
+      if (motionSensBtn) {
+        var nextSens = SENS[SENS_ORDER[(SENS_ORDER.indexOf(sensKey) + 1) % SENS_ORDER.length]].label;
+        motionSensBtn.classList.toggle("on", sensKey !== "normal");
+        motionSensBtn.setAttribute("aria-label", "모션 감도 — 현재 " + SENS[sensKey].label + ", 누르면 " + nextSens);
+      }
+    }
+
+    function updateMotionButton() {
+      if (motionOn || !motionBtn) return;
+      motionBtn.classList.toggle("needs-gesture", needsGesture && !requesting);
+      motionBtn.classList.toggle("busy", requesting);
+      if (needsGesture && !requesting) {
+        motionBtnIcon.textContent = "📷";
+        motionBtnLabel.textContent = "카메라 켜기";
+        motionBtn.setAttribute("aria-label", "📷 카메라 켜기 — 손 흔들어 게임 고르기");
+      } else {
+        motionBtnIcon.textContent = "✋";
+        motionBtnLabel.textContent = "모션 선택 켜기";
+        motionBtn.setAttribute("aria-label", "✋ 모션 선택 켜기 — 카메라로 손 흔들어 게임 고르기");
+      }
+      motionBtn.setAttribute("aria-pressed", "false");
+    }
+
+    function showHint(text) { if (motionHint) { motionHint.textContent = text; motionHint.hidden = false; } }
+    function hideHint() { if (motionHint) { motionHint.textContent = ""; motionHint.hidden = true; } }
+
+    // ---- Web Audio chime at 100% ----
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          var p = audioCtx.resume();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+      } catch (e) { audioCtx = null; }
+    }
+
+    function playChime(zoneIdx) {
+      soundPlays++;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        var sets = [
+          [523.25, 659.25, 783.99, 1046.5],
+          [587.33, 739.99, 880.0, 1174.66],
+          [440.0, 554.37, 659.25, 880.0]
+        ];
+        var notes = sets[zoneIdx] || sets[0];
+        var t0 = audioCtx.currentTime + 0.02;
+        for (var i = 0; i < notes.length; i++) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          var st = t0 + i * 0.085;
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(notes[i], st);
+          gain.gain.setValueAtTime(0.0001, st);
+          gain.gain.exponentialRampToValueAtTime(0.22, st + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(st);
+          osc.stop(st + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    // ---- camera lifecycle ----
+    function stopStream() {
+      if (stream) {
+        try {
+          stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        } catch (e) {}
+      }
+      stream = null;
+      try { video.pause(); } catch (e) {}
+      try { video.srcObject = null; } catch (e) {}
+      hasPrev = false;
+    }
+
+    function waitVideoReady(v, timeout) {
+      return new Promise(function (resolve) {
+        if (v.readyState >= 2 && v.videoWidth > 0) { resolve(true); return; }
+        var done = false;
+        function finish(ok) {
+          if (done) return;
+          done = true;
+          v.removeEventListener("loadeddata", onReady);
+          clearTimeout(timer);
+          resolve(ok);
+        }
+        function onReady() { finish(true); }
+        v.addEventListener("loadeddata", onReady);
+        var timer = setTimeout(function () { finish(v.readyState >= 2); }, timeout);
+      });
+    }
+
+    function cameraErrorText(err) {
+      var name = err && err.name ? err.name : "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError") {
+        return "카메라 권한이 차단됐어요. 주소창의 카메라 아이콘에서 허용으로 바꿔 주세요.";
+      }
+      if (name === "NotFoundError" || name === "DevicesNotFoundError") return "연결된 카메라를 찾을 수 없어요.";
+      if (name === "NotReadableError" || name === "TrackStartError") return "다른 앱이 카메라를 쓰고 있어요. 그 앱을 끄고 다시 시도해 주세요.";
+      return "카메라를 켜지 못했어요. 잠시 후 다시 시도해 주세요.";
+    }
+
+    function failStart(auto, msg) {
+      requesting = false;
+      stopStream();
+      if (auto) {
+        needsGesture = true;
+        showHint("카메라를 켜면 손 흔들어 게임을 고를 수 있어요.");
+      } else {
+        needsGesture = false;
+        if (msg) showHint(msg);
+      }
+      updateMotionButton();
+    }
+
+    function startMotion(auto) {
+      if (motionOn || requesting) return Promise.resolve(motionOn);
+      requesting = true;
+      needsGesture = false;
+      hideHint();
+      updateMotionButton();
+      ensureAudio();
+
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        failStart(auto, "이 브라우저에서는 카메라를 쓸 수 없어요. 최신 Chrome · Samsung Internet에서 열어 주세요.");
+        return Promise.resolve(false);
+      }
+
+      var ask;
+      try {
+        ask = navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        }).catch(function (err) {
+          if (err && (err.name === "OverconstrainedError" || err.name === "ConstraintNotSatisfiedError")) {
+            return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          }
+          throw err;
+        });
+      } catch (err) {
+        failStart(auto, cameraErrorText(err));
+        return Promise.resolve(false);
+      }
+
+      return ask.then(function (s) {
+        stream = s;
+        video.srcObject = s;
+        try { video.muted = true; } catch (e) {}
+        var played = video.play();
+        if (played && typeof played.catch === "function") played.catch(function () {});
+        return waitVideoReady(video, 3000);
+      }).then(function () {
+        requesting = false;
+        motionOn = true;
+        needsGesture = false;
+        navigating = false;
+        lastTrigger = null;
+        hasPrev = false;
+        zoneState.forEach(function (z) {
+          z.progress = 0; z.ratio = 0; z.moved = 0; z.active = false; z.rippleCd = 0;
+          z.lastPct = -1; z.lastGlow = false;
+          if (z.card) z.card.classList.remove("motion-hot", "motion-fire");
+          if (z.ring) z.ring.style.strokeDashoffset = RING_C;
+          if (z.pct) z.pct.textContent = "0%";
+        });
+        ripples.length = 0;
+        statusText = "";
+        document.body.classList.add("motion-on");
+        motionDock.hidden = false;
+        hideHint();
+        applyPipView();
+        syncMotionUI();
+        resizeFx();
+        startLoops();
+        return true;
+      }).catch(function (err) {
+        failStart(auto, cameraErrorText(err));
+        return false;
+      });
+    }
+
+    function stopMotion() {
+      motionOn = false;
+      requesting = false;
+      needsGesture = false;
+      navigating = false;
+      stopLoops();
+      stopStream();
+      document.body.classList.remove("motion-on");
+      if (motionDock) motionDock.hidden = true;
+      zoneState.forEach(function (z) {
+        z.progress = 0; z.ratio = 0; z.moved = 0; z.active = false; z.rippleCd = 0;
+        z.lastPct = -1; z.lastGlow = false;
+        if (z.card) z.card.classList.remove("motion-hot", "motion-fire");
+        if (z.ring) z.ring.style.strokeDashoffset = RING_C;
+        if (z.pct) z.pct.textContent = "0%";
+      });
+      ripples.length = 0;
+      statusText = "";
+      if (motionStatus) motionStatus.textContent = "손을 흔들어 게임을 고르세요";
+      if (fxCtx) { fxCtx.setTransform(1, 0, 0, 1, 0, 0); fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
+      syncMotionUI();
+      updateMotionButton();
+    }
+
+    // ---- neon ripple canvas (full viewport, above cards, below dock) ----
+    function resizeFx() {
+      if (!fxCanvas) return;
+      fxDpr = Math.min(2, window.devicePixelRatio || 1);
+      fxW = window.innerWidth;
+      fxH = window.innerHeight;
+      fxCanvas.width = Math.max(1, Math.round(fxW * fxDpr));
+      fxCanvas.height = Math.max(1, Math.round(fxH * fxDpr));
+    }
+
+    function addRipple(zi, cx, cy, strength) {
+      var z = zoneState[zi];
+      if (!z || !z.card) return;
+      var r = z.card.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      var fx = (cx - z.x0) / (z.x1 - z.x0);
+      var fy = cy / MH;
+      var x = r.left + Math.max(0, Math.min(1, fx)) * r.width;
+      var y = r.top + Math.max(0, Math.min(1, fy)) * r.height;
+      ripples.push({
+        x: x, y: y, age: 0, life: 0.62,
+        r0: 14, r1: 64 + 46 * Math.min(1, strength),
+        color: RIPPLE_COLORS[zi]
+      });
+      if (ripples.length > 40) ripples.splice(0, ripples.length - 40);
+    }
+
+    function updateRipples(dt) {
+      for (var i = ripples.length - 1; i >= 0; i--) {
+        ripples[i].age += dt;
+        if (ripples[i].age >= ripples[i].life) ripples.splice(i, 1);
+      }
+    }
+
+    function renderFx() {
+      if (!fxCtx) return;
+      fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+      fxCtx.clearRect(0, 0, fxW, fxH);
+      if (!ripples.length) return;
+      for (var i = 0; i < ripples.length; i++) {
+        var rp = ripples[i];
+        var k = rp.age / rp.life;
+        if (k >= 1) continue;
+        var ease = 1 - Math.pow(1 - k, 2.4);
+        var rad = rp.r0 + (rp.r1 - rp.r0) * ease;
+        var alpha = (1 - k) * 0.85;
+        var c = rp.color;
+        fxCtx.save();
+        fxCtx.lineWidth = Math.max(1.5, 4.5 * (1 - k));
+        fxCtx.strokeStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + alpha.toFixed(3) + ")";
+        fxCtx.shadowColor = "rgba(" + c[0] + "," + c[1] + "," + c[2] + ",0.95)";
+        fxCtx.shadowBlur = 18;
+        fxCtx.beginPath();
+        fxCtx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
+        fxCtx.stroke();
+        fxCtx.globalAlpha = alpha * 0.7;
+        fxCtx.lineWidth = Math.max(1, 2.5 * (1 - k));
+        fxCtx.beginPath();
+        fxCtx.arc(rp.x, rp.y, rad * 0.62, 0, Math.PI * 2);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+    }
+
+    // ---- motion detection: binary pixel difference per zone ----
+    function analyzeFrame() {
+      var img;
+      try {
+        drawCameraFrame(mctx, MW, MH);
+        img = mctx.getImageData(0, 0, MW, MH).data;
+      } catch (e) {
+        hasPrev = false;
+        return;
+      }
+      var pixThresh = SENS[sensKey].pixThresh;
+      var i, p;
+      for (i = 0, p = 0; i < MPIX; i++, p += 4) {
+        CURR[i] = (img[p] * 77 + img[p + 1] * 150 + img[p + 2] * 29) >> 8;
+      }
+      if (!hasPrev) {
+        PREV.set(CURR);
+        hasPrev = true;
+        return;
+      }
+      for (i = 0; i < MPIX; i++) {
+        var d = CURR[i] - PREV[i];
+        if (d < 0) d = -d;
+        MASK[i] = d > pixThresh ? 1 : 0;
+      }
+      PREV.set(CURR);
+
+      for (var zi = 0; zi < zoneState.length; zi++) {
+        var z = zoneState[zi];
+        var moved = 0, sumX = 0, sumY = 0;
+        for (var y = 0; y < MH; y++) {
+          var row = y * MW;
+          for (var x = z.x0; x < z.x1; x++) {
+            if (MASK[row + x]) {
+              moved++;
+              sumX += x;
+              sumY += y;
+            }
+          }
+        }
+        z.moved = moved;
+        z.ratio = moved / z.pixels;
+        z.cx = moved ? sumX / moved : (z.x0 + z.x1) / 2;
+        z.cy = moved ? sumY / moved : MH / 2;
+      }
+    }
+
+    function renderZone(z) {
+      var pct = Math.round(z.progress * 100);
+      if (z.pct && z.lastPct !== pct) {
+        z.pct.textContent = pct + "%";
+        z.lastPct = pct;
+      }
+      if (z.ring) z.ring.style.strokeDashoffset = (RING_C * (1 - z.progress)).toFixed(2);
+      if (z.card) {
+        z.card.style.setProperty("--mp", z.progress.toFixed(3));
+        var glow = z.progress > 0.001 || z.active;
+        if (glow !== z.lastGlow) {
+          z.card.classList.toggle("motion-hot", glow);
+          z.lastGlow = glow;
+        }
+      }
+    }
+
+    function triggerZone(i) {
+      if (navigating) return;
+      navigating = true;
+      var z = zoneState[i];
+      z.progress = 1;
+      renderZone(z);
+      lastTrigger = { zone: i, key: z.key, game: z.game, url: z.autostartUrl, at: Date.now() };
+      if (z.card) z.card.classList.add("motion-fire");
+      statusText = z.short + " 시작!";
+      if (motionStatus) motionStatus.textContent = statusText;
+      playChime(i);
+      window.setTimeout(function () {
+        try { window.location.assign(lastTrigger.url); } catch (e) { window.location.href = lastTrigger.url; }
+      }, NAV_DELAY_MS);
+    }
+
+    function updateZones(dt) {
+      if (navigating) return;
+      var startRatio = SENS[sensKey].ratio;
+      var anyActive = false;
+      var bestI = -1, bestP = 0;
+      for (var i = 0; i < zoneState.length; i++) {
+        var z = zoneState[i];
+        if (z.ratio >= startRatio) {
+          z.progress = Math.min(1, z.progress + dt / HOLD_SECONDS);
+          z.active = true;
+          anyActive = true;
+        } else {
+          z.active = false;
+          z.progress = Math.max(0, z.progress - dt * DECAY_PER_SEC);
+        }
+        z.rippleCd -= dt;
+        if (z.ratio >= Math.max(0.006, startRatio * 0.35) && z.rippleCd <= 0) {
+          addRipple(i, z.cx, z.cy, Math.min(1, z.ratio / startRatio));
+          z.rippleCd = 0.14;
+        }
+        renderZone(z);
+        if (z.progress > bestP) { bestP = z.progress; bestI = i; }
+      }
+
+      if (pip) {
+        if (anyActive !== pipHot) {
+          pipHot = anyActive;
+          pip.classList.toggle("hot", pipHot);
+        }
+      }
+
+      var nextStatus = bestI >= 0 && bestP > 0.004
+        ? zoneState[bestI].short + " " + Math.round(bestP * 100) + "%"
+        : "✋ 손을 흔들어 게임을 고르세요";
+      if (nextStatus !== statusText) {
+        statusText = nextStatus;
+        if (motionStatus) motionStatus.textContent = nextStatus;
+      }
+
+      for (var j = 0; j < zoneState.length; j++) {
+        if (zoneState[j].progress >= 1) {
+          triggerZone(j);
+          break;
+        }
+      }
+    }
+
+    // Per-video-frame analysis: requestVideoFrameCallback runs once per new
+    // camera frame, so progress is timed in real seconds at any camera fps.
+    // (A repeated frame at 60Hz rAF must not count as "still" and drain the gauge.)
+    function onVideoFrame(now) {
+      if (!motionOn) return;
+      var dt = lastFrameTs ? Math.min(0.2, Math.max(0, (now - lastFrameTs) / 1000)) : 0;
+      lastFrameTs = now;
+      if (videoReady()) {
+        analyzeFrame();
+        updateZones(dt);
+      }
+      if (motionOn) frameCbId = video.requestVideoFrameCallback(onVideoFrame);
+    }
+
+    function rafLoop(ts) {
+      if (!motionOn) return;
+      if (!lastRippleTs) lastRippleTs = ts;
+      var dt = Math.min(0.06, Math.max(0, (ts - lastRippleTs) / 1000));
+      lastRippleTs = ts;
+      if (!useRVFC && videoReady()) {
+        // Fallback for browsers without requestVideoFrameCallback
+        if (!lastFrameTs) lastFrameTs = ts;
+        var fdt = Math.min(0.2, Math.max(0, (ts - lastFrameTs) / 1000));
+        lastFrameTs = ts;
+        analyzeFrame();
+        updateZones(fdt);
+      }
+      updateRipples(dt);
+      renderFx();
+      rafId = requestAnimationFrame(rafLoop);
+    }
+
+    function stopLoops() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      if (frameCbId && video && typeof video.cancelVideoFrameCallback === "function") {
+        try { video.cancelVideoFrameCallback(frameCbId); } catch (e) {}
+      }
+      frameCbId = 0;
+    }
+
+    function startLoops() {
+      stopLoops();
+      lastFrameTs = 0;
+      lastRippleTs = 0;
+      useRVFC = !!(video && typeof video.requestVideoFrameCallback === "function");
+      if (useRVFC) frameCbId = video.requestVideoFrameCallback(onVideoFrame);
+      rafId = requestAnimationFrame(rafLoop);
+    }
+
+    // ---- events ----
+    if (motionBtn) {
+      motionBtn.addEventListener("click", function () {
+        if (motionOn) return;
+        startMotion(false);
+      });
+    }
+    if (motionOffBtn) motionOffBtn.addEventListener("click", function () { stopMotion(); });
+    if (motionRotBtn) {
+      motionRotBtn.addEventListener("click", function () {
+        rot = ROTS[(ROTS.indexOf(rot) + 1) % ROTS.length];
+        saveSettings();
+        applyPipView();
+        syncMotionUI();
+      });
+    }
+    if (motionMirrorBtn) {
+      motionMirrorBtn.addEventListener("click", function () {
+        mirror = !mirror;
+        saveSettings();
+        applyPipView();
+        syncMotionUI();
+      });
+    }
+    if (motionSensBtn) {
+      motionSensBtn.addEventListener("click", function () {
+        sensKey = SENS_ORDER[(SENS_ORDER.indexOf(sensKey) + 1) % SENS_ORDER.length];
+        saveSettings();
+        syncMotionUI();
+      });
+    }
+    document.addEventListener("pointerdown", function () { if (motionOn) ensureAudio(); }, true);
+    document.addEventListener("keydown", function () { if (motionOn) ensureAudio(); }, true);
+    window.addEventListener("resize", function () {
+      if (!motionOn) return;
+      resizeFx();
+      applyPipView();
+    });
+    document.addEventListener("visibilitychange", function () { lastFrameTs = 0; lastRippleTs = 0; });
+
+    syncMotionUI();
+    updateMotionButton();
+
+    // Returning from a game with ?autostart=1: try to start hands-free mode.
+    // If the browser blocks a gesture-less camera request, quietly highlight
+    // the "카메라 켜기" button instead of showing an error.
+    if (wantAutostart) {
+      window.setTimeout(function () { startMotion(true); }, 160);
+    }
+
+    // ---- debug / test hooks (read only) ----
+    window.__motionRoom = {
+      snapshot: function () {
+        return {
+          on: motionOn, requesting: requesting, needsGesture: needsGesture,
+          rot: rot, mirror: mirror, sens: sensKey,
+          sensTable: SENS, holdSeconds: HOLD_SECONDS, decayPerSec: DECAY_PER_SEC, navDelayMs: NAV_DELAY_MS,
+          zones: zoneState.map(function (z) {
+            return {
+              i: z.i, key: z.key, game: z.game, progress: Number(z.progress.toFixed(4)),
+              ratio: Number(z.ratio.toFixed(5)), moved: z.moved, pixels: z.pixels,
+              active: z.active, x0: z.x0, x1: z.x1, url: z.autostartUrl
+            };
+          }),
+          navigating: navigating, lastTrigger: lastTrigger, soundPlays: soundPlays,
+          audioState: audioCtx ? audioCtx.state : null,
+          videoReady: videoReady(),
+          streamActive: !!(stream && stream.getTracks().some(function (t) { return t.readyState === "live"; })),
+          autostartRequested: wantAutostart,
+          dockVisible: !!(motionDock && !motionDock.hidden),
+          bodyMotionOn: document.body.classList.contains("motion-on"),
+          motionBtnText: (motionBtnLabel ? motionBtnLabel.textContent : ""),
+          motionBtnNeedsGesture: !!(motionBtn && motionBtn.classList.contains("needs-gesture")),
+          hint: (motionHint && !motionHint.hidden) ? motionHint.textContent : "",
+          statusText: motionStatus ? motionStatus.textContent : "",
+          pipTransform: video ? (video.style.transform || "") : "",
+          ripples: ripples.length,
+          settingsRaw: (function () { try { return window.localStorage.getItem(SETTINGS_KEY); } catch (e) { return null; } })()
+        };
+      }
+    };
   })();
   </script>
 </body>
